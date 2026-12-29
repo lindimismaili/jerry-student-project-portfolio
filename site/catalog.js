@@ -8,7 +8,7 @@ const portfolio = {
   "location": "New York, United States",
   "about": "I draw characters, fill sketchbooks, and make music in between.",
   "resume": "test-resume",
-  "email": "alice.smith@gmail.com",
+  "email": "alice.tsmith@gmail.com",
   "phone": "",
   "linkedin": "",
   "github": "",
