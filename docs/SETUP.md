@@ -6,7 +6,7 @@ Use this guide once to put your portfolio on GitHub Pages. You'll need a Windows
 
 Extract the ZIP and open the folder that contains `site` and `README.md`. Double-click `site/index.html` to see the starting portfolio.
 
-**The first upload makes the repository public, including files that don't appear on a page.** The sample email check in the browser editor runs only on later edits. Before uploading anything, review the following in the extracted copy.
+**The first upload makes the repository public, including files that don't appear on a page.** Before uploading anything, review the following in the extracted copy.
 
 - Open [site/catalog.js](../site/catalog.js) in a plain-text or code editor. Near the top, replace the sample `name`, `email`, `role`, `location`, and `about` values. Use an email address you're comfortable publishing. Keep the double quotes and commas. You can use `""` for a blank location.
 - To leave out the test résumé, set `"resume": ""`, remove the entire object with `"id": "test-resume"` from the `media` list including its following comma, and move `site/assets/uploaded/other/test-resume.pdf` outside the extracted folder. Clearing the button alone leaves the PDF public.
@@ -18,7 +18,7 @@ Save the file and refresh the local preview. Check that the profile, artwork, an
 
 [Sign up for GitHub](https://github.com/signup), choose a username suitable for your public site address, and verify your email. Keep your recovery codes private. Skip signup if you already have an account.
 
-**Windows shortcut** — After reviewing the files in step 1, double-click [start-setup.cmd](../scripts/setup/start-setup.cmd) in `scripts\setup`. It runs [setup.ps1](../scripts/setup/setup.ps1), offers to install missing tools through WinGet, asks for a public commit name and email for this project, and checks your GitHub sign-in. Check the account, repository name, and file list before confirming. The script creates a **public** repository, updates the README links, and uploads both commits. Press Enter to open the repository and Enter again to close the setup window. Continue at [step 4](#4-turn-on-github-pages).
+**Windows shortcut** — After reviewing the files in step 1, double-click [start-setup.cmd](../scripts/setup/start-setup.cmd) in `scripts\setup`. It runs [setup.ps1](../scripts/setup/setup.ps1), offers to install missing tools through WinGet, asks for a public commit name and email for this project, and checks your GitHub sign-in. Check the account, repository name, and file list before confirming. The script creates a **public** repository, updates the README links, requests GitHub Pages publishing through GitHub Actions, and uploads both commits. Press Enter to wait up to two minutes for the portfolio to go live and open it in your browser, or type `n` and press Enter to skip. Press any key to close the setup window. Continue at [step 4](#4-turn-on-github-pages).
 
 For manual setup on Windows or macOS, follow the instructions below.
 
@@ -165,7 +165,7 @@ Keep the editor tab open while troubleshooting. Copy any draft text you need bef
 | --- | --- |
 | No workflow or a 404 | Check that Actions is enabled and the workflow and `site/index.html` are at the paths shown above on `main`. Confirm the Pages source and use the exact link under **Settings → Pages**. |
 | A red check in Actions | Open the failed run and expand the failed step. For **Check catalog and media**, check the named file, spelling, capitalization, and catalog punctuation. Correct the files, commit, and push to `main`. |
-| Publish opens help or has no token field | Use the standard `https://USERNAME.github.io/portfolio/editor/` address with the trailing slash. Local files and custom domains can't publish. Make a change and replace the sample email. |
+| Publish opens help or has no token field | Use the standard `https://USERNAME.github.io/portfolio/editor/` address with the trailing slash. Local files and custom domains can't publish. Make a change before publishing. |
 | GitHub rejects the token | Check expiration, selected repository, **Contents → Read and write**, and whether `main` allows direct updates. Generate a replacement if expired. |
 | The catalog changed | Save your draft text elsewhere, wait for the latest Pages deployment, reload the editor, and reapply your edits. |
 | A token was exposed | Immediately delete it under **Fine-grained tokens**, review repository activity, and create a replacement. |

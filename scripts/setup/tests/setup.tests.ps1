@@ -14,6 +14,20 @@
     function Read-Host($Prompt) { $events.Add($Prompt); return $answers.Dequeue() }
     function Write-Host($Message) { $events.Add($Message); Microsoft.PowerShell.Utility\Write-Host $Message }
     function Start-Process($Url) { $events.Add("open $Url") }
+    function Invoke-WebRequest($Uri, $Method, [switch]$UseBasicParsing, $TimeoutSec, $ErrorAction) {
+        $events.Add("check $Uri")
+        if (@($events -match '^check ').Count -eq 1) { throw 'HTTP 404' }
+        return @{ StatusCode = 200 }
+    }
+    function Start-Sleep($Seconds) { $events.Add("wait $Seconds") }
+    $answers.Enqueue('n')
+    Open-PortfolioPages 'https://student.github.io/skip/'
+    Assert-Setup (!($events -match '^(check|open) ')) 'Skip should avoid checking or opening Pages'
+    foreach ($reply in @(' ', 'x', ' y ', 'N')) { $answers.Enqueue($reply) }
+    Assert-Setup (!(Confirm-Choice 'Continue?')) 'Invalid input must repeat the question until a valid answer'
+    Assert-Setup (@($events -eq 'Continue? (Y/n, Enter = yes)').Count -eq 4) 'Expected four identical prompts'
+    $answers.Enqueue('')
+    Assert-Setup (Confirm-Choice 'Continue?') 'Enter should mean yes'
     # Simulate missing tools without running WinGet or changing the machine.
     & {
         function Get-Command($Name, $CommandType, $ErrorAction) {
@@ -43,6 +57,12 @@
             'auth status' { $global:LASTEXITCODE = 1 }
             'auth login' {}
             'api user' { 'student' }
+            'api repos/student/My-Art/pages' {
+                Assert-Setup (($args -join ' ') -eq 'api repos/student/My-Art/pages --method POST -f build_type=workflow --jq .build_type, .html_url') 'Wrong Pages settings'
+                Assert-Setup (!(git "--git-dir=$remote" branch --list main)) 'Pages must be enabled before push'
+                'workflow'
+                'https://student.github.io/My-Art/'
+            }
             'repo create' {
                 Assert-Setup (($args -join ' ') -eq 'repo create student/My-Art --public') 'Unexpected repository'
                 if ($nameTaken) { $global:LASTEXITCODE = 1; return }
@@ -62,7 +82,9 @@
         $env:GIT_CONFIG_GLOBAL = 'NUL'
         if ($env:GIT_DIR -or $env:GIT_WORK_TREE -or $env:GIT_INDEX_FILE) { throw 'Remove Git overrides before testing.' }
         New-Item -ItemType Directory -Path "$source/site" -Force | Out-Null
-        Copy-Item "$root/README.md" $source
+        $sampleLinks = @('https://yourgithubusername.github.io/your-github-repo/',
+                         'https://yourgithubusername.github.io/your-github-repo/editor/')
+        Set-Content "$source/README.md" $sampleLinks -Encoding UTF8
         Set-Content "$source/site/index.html" 'sample'
         Push-Location -LiteralPath $source
         try {
@@ -84,7 +106,10 @@
             Assert-Setup ($lines.Contains("Current Author: Student Name`nAuthor Name (Press 'Enter' to skip)")) 'Missing two-line author prompt'
             Assert-Setup ($lines.Contains("Current Email: x.x.x@x.x.x`nAuthor Email (Press 'Enter' to skip)")) 'Missing two-line email prompt'
             Assert-Setup ($events -match '^auth login .*workflow') 'Missing workflow sign-in'
-            Assert-Setup ($events -contains 'open https://github.com/student/My-Art') 'Wrong browser address'
+            Assert-Setup (@($events -match '^api repos/student/My-Art/pages ').Count -eq 1) 'Expected one Pages request'
+            Assert-Setup ($events -contains "Press 'Enter' to visit your GitHub Pages site, or submit 'n' to skip") 'Wrong Pages prompt'
+            Assert-Setup (@($events -eq 'check https://student.github.io/My-Art/').Count -eq 2) 'Expected retry during deployment'
+            Assert-Setup ($events -contains 'open https://student.github.io/My-Art/') 'Wrong browser address'
             $history = @(git "--git-dir=$remote" log --reverse --format=%s)
             Assert-Setup ($history.Count -eq 2 -and $history[0] -ceq 'init: Initialize repository.' -and
                 $history[1] -ceq 'setup-script: Update README.md to latest username and repository names') 'Wrong pushed history'
@@ -95,7 +120,7 @@
                 $result.Contains('https://student.github.io/My-Art/editor/') -and
                 $result -notmatch 'yourgithubusername|your-github-repo') 'Wrong Pages links'
             Assert-Setup (!(git status --porcelain)) 'Uncommitted changes'
-            Copy-Item "$root/README.md" $source -Force
+            Set-Content "$source/README.md" $sampleLinks -Encoding UTF8
             try { Start-PortfolioSetup; throw 'Accepted existing repository' }
             catch { if ($_.Exception.Message -notlike '*already has Git work*') { throw } }
             Write-Host 'Setup tests passed.'

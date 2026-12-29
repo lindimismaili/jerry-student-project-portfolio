@@ -21,6 +21,52 @@ test("detects root and project Pages sites and disables publishing off Pages", (
   ]) assert.equal(repo(url), null);
 });
 
+test("publish help closes the publish dialog before opening the same guide as header help", () => {
+  const editor = read("editor/editor.js");
+  const handler = editor.slice(editor.indexOf('const help = $("#help")'), editor.indexOf('$("#publish").onclick'));
+  const events = [];
+  const elements = {
+    "#help": {cloneNode: () => ({})},
+    "#send footer": {prepend(button) { this.help = button; }},
+    "#guide": {showModal() { events.push("guide"); }},
+  };
+  const send = {open: true, close() { this.open = false; events.push("close"); }};
+  runInNewContext(handler, {$: selector => elements[selector], send});
+  elements["#send footer"].help.onclick();
+  assert.deepEqual(events, ["close", "guide"]);
+  elements["#help"].onclick();
+  assert.deepEqual(events, ["close", "guide", "guide"]);
+});
+
+test("publish dialog accepts sample emails and still requires changes", () => {
+  const editor = read("editor/editor.js");
+  const handler = editor.slice(editor.indexOf('$("#publish").onclick'), editor.indexOf("send.onclose"));
+  for (const email of ["alice.smith@gmail.com", "student@gmail.com"]) {
+    const elements = {};
+    const $ = selector => elements[selector] ??= {};
+    const context = {
+      $, repository: "student/art", validDetails: () => true, dirty: true,
+      draft: {email, media: []}, publishForm: {}, confirmPublish: {}, progress: {},
+      send: {showModal() { this.open = true; }},
+    };
+    runInNewContext(handler, context);
+    $("#publish").onclick();
+    assert.equal(context.send.open, true);
+    assert.equal(context.publishForm.hidden, false);
+    assert.equal(context.confirmPublish.hidden, false);
+    assert.match($("#destination").textContent, /updating your portfolio website/);
+    assert.equal($("#repository-name").textContent, "student/art");
+    assert.equal($("#publish-repository").hidden, false);
+    assert.equal($("#visibility").hidden, false);
+    context.dirty = false;
+    $("#publish").onclick();
+    assert.equal(context.publishForm.hidden, true);
+    assert.equal($("#publish-repository").hidden, true);
+    assert.equal($("#visibility").hidden, true);
+    assert.equal($("#destination").textContent, "No unpublished changes.");
+  }
+});
+
 test("editor preserves reordered pages, custom navigation, categories and Unicode text", () => {
   const draft = structuredClone(original);
   draft.pages.reverse();
@@ -215,7 +261,7 @@ test("stale catalog, missing files and denied tokens stop before any writes", as
     [{stale: true}, /catalog on GitHub has changed/],
     [{missing: true}, /media file/],
     [{fail: "ref/heads/main", status: 401}, /rejected the token/],
-    [{fail: "ref/heads/main", status: 403}, /permission/],
+    [{fail: "ref/heads/main", status: 403}, /Check the repository, main branch, and token access\. Contents need Read and Write permission\./],
   ]) {
     const {run, requests} = mockGitHub(scenario);
     await assert.rejects(run(), reason);

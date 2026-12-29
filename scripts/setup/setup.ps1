@@ -6,7 +6,8 @@ $ErrorActionPreference = 'Stop'
 
 function Confirm-Choice($Question) {
     while ($true) {
-        switch ((Read-Host "$Question (y/n)").Trim()) {
+        switch (Read-Host "$Question (Y/n, Enter = yes)") {
+            ''  { return $true }
             'y' { return $true }
             'n' { return $false }
         }
@@ -77,6 +78,39 @@ function Read-GitIdentity($Field, $Pattern) {
     return $value
 }
 
+function Enable-PortfolioPages($Repo) {
+    $pages = gh api "repos/$Repo/pages" --method POST -f build_type=workflow --jq '.build_type, .html_url'
+    if ($LASTEXITCODE -eq 0 -and $pages[0] -eq 'workflow' -and $pages[1] -match '^https://') {
+        return $pages[1]
+    }
+}
+
+function Open-PortfolioPages($PagesUrl) {
+    Write-Host $PagesUrl
+    do {
+        $choice = Read-Host "Press 'Enter' to visit your GitHub Pages site, or submit 'n' to skip"
+    } until ($choice -in @('', 'n'))
+    if ($choice -eq 'n') { return }
+
+    Write-Host 'Waiting up to two minutes for the portfolio to go live...'
+    $deadline = [DateTime]::UtcNow.AddMinutes(2)
+    do {
+        try {
+            $response = Invoke-WebRequest -Uri $PagesUrl -Method Head -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
+        } catch {
+            # Pages can return 404 during the first deployment.
+            Start-Sleep -Seconds 5
+            continue
+        }
+        if ($response.StatusCode -eq 200) {
+            Start-Process $PagesUrl
+            return
+        }
+        Start-Sleep -Seconds 5
+    } while ([DateTime]::UtcNow -lt $deadline)
+    Write-Warning "Could not confirm the site is ready. Check the deployment and try $PagesUrl later."
+}
+
 function Start-PortfolioSetup {
     $readme = Join-Path $PWD.Path 'README.md'
     $template = [IO.File]::ReadAllText($readme)
@@ -115,7 +149,7 @@ function Start-PortfolioSetup {
     Write-Host 'Review every file below, including contact details in site/catalog.js, uploads and your resume.'
     Invoke-Checked git @('status','--short','--untracked-files=all')
     Write-Host "These files and both commits will be PUBLIC at $url."
-    if (!(Confirm-Choice "Create this public repository and upload the files as $author <$email>?")) { return }
+    if (!(Confirm-Choice "Create this public repository, upload the files as $author <$email> and publish the portfolio on GitHub Pages?")) { return }
 
     # Reserve the name before staging so a name conflict leaves setup retryable.
     Invoke-Checked gh @('repo','create',$repo,'--public')
@@ -134,12 +168,19 @@ function Start-PortfolioSetup {
     [IO.File]::WriteAllText($readme, $updated, [Text.UTF8Encoding]::new($false))
     Invoke-Checked git @('add','--','README.md')
     Invoke-Checked git @('commit','-m','setup-script: Update README.md to latest username and repository names')
+    # The first push starts the Pages workflow immediately.
+    $pagesUrl = Enable-PortfolioPages $repo
     # Use the verified CLI account for this push only.
     Invoke-Checked git @('-c','credential.helper=','-c','credential.helper=!gh auth git-credential','push','-u','origin','main')
-    Write-Host "Uploaded both commits. Continue with step 4 in docs/SETUP.md to enable Pages."
-    Write-Host $url
-    if ((Read-Host 'Press Enter to visit the GitHub repository, or type n to skip') -eq '') {
-        Start-Process $url
+    if (!$pagesUrl) {
+        # Retry once now that the repository has a default branch.
+        $pagesUrl = Enable-PortfolioPages $repo
+    }
+    if ($pagesUrl) {
+        Write-Host "Uploaded both commits. Check the deployment at $url/actions"
+        Open-PortfolioPages $pagesUrl
+    } else {
+        Write-Warning "Both commits uploaded. Check $url/settings/pages and follow step 4 in docs/SETUP.md to enable Pages and run the workflow."
     }
 }
 
@@ -148,7 +189,8 @@ if ($MyInvocation.InvocationName -ne '.') {
     $previousHost = $env:GH_HOST
     try {
         Start-PortfolioSetup
-        [void](Read-Host 'Press Enter to finish setup')
+        Write-Host 'Press any key to exit.'
+        [void][Console]::ReadKey($true)
     } finally {
         $env:GH_HOST = $previousHost
         Pop-Location

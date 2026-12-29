@@ -1164,25 +1164,24 @@ const publishForm = $("#publish-form");
 const confirmPublish = $("#send .primary");
 const repository = pagesRepository(location);
 let publishing = false;
-$("#help").onclick = $("#send .link").onclick = () => $("#guide").showModal();
+const help = $("#help");
+const publishHelp = help.cloneNode(true);
+publishHelp.id = "publish-help";
+$("#send footer").prepend(publishHelp);
+help.onclick = publishHelp.onclick = () => {
+  if (send.open) send.close();
+  $("#guide").showModal();
+};
 $("#publish").onclick = () => {
   if (!repository) return $("#guide").showModal();
   if (!validDetails()) return;
-  const sample = ["alice.smith@gmail.com", "student@gmail.com"].includes(draft.email.toLowerCase());
-  const ready = repository && dirty && !sample;
-  publishForm.hidden = confirmPublish.hidden = !ready;
-  $("#send [data-close]").textContent = ready ? "Cancel" : "Close";
+  publishForm.hidden = confirmPublish.hidden = !dirty;
+  $("#send [data-close]").textContent = dirty ? "Cancel" : "Close";
   progress.textContent = "";
-  $("#destination").textContent = sample ? "Replace the sample email in Profile before publishing." :
-    !dirty ? "No unpublished changes." :
-    "This will commit your catalog and new files to " + repository + " on main and start a public site deployment.";
-  const unused = draft.media.filter(work => {
-    const {profile, logo, resume, pages, covers, icons} = mediaUsage(draft, work.id);
-    return !profile && !logo && !resume && !icons.length && !pages.length && !covers.length;
-  });
-  $("#visibility").textContent = ready && unused.length ?
-    "Unassigned media (" + unused.length + ") will also be public by direct URL. " +
-    unused.map(work => work.title).join(", ") : "";
+  $("#destination").textContent = !dirty ? "No unpublished changes." :
+    "This will commit your catalog and new files, effectively updating your portfolio website.";
+  $("#repository-name").textContent = repository;
+  $("#publish-repository").hidden = $("#visibility").hidden = !dirty;
   send.showModal();
 };
 send.onclose = () => { token.value = ""; };
@@ -1193,7 +1192,7 @@ publishForm.onsubmit = async event => {
   const secret = token.value.trim();
   token.value = "";
   publishForm.hidden = confirmPublish.hidden = true;
-  $("#send [data-close]").disabled = true;
+  publishHelp.disabled = $("#send [data-close]").disabled = true;
   progress.className = "";
   try {
     const sha = await publishPortfolio({
@@ -1219,7 +1218,7 @@ publishForm.onsubmit = async event => {
     publishForm.hidden = confirmPublish.hidden = false;
   } finally {
     publishing = false;
-    $("#send [data-close]").disabled = false;
+    publishHelp.disabled = $("#send [data-close]").disabled = false;
   }
 };
 for (const dialog of document.querySelectorAll("dialog")) {

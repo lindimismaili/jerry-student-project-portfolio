@@ -56,7 +56,7 @@ async function publishPortfolio({ token, original, draft, uploads, status }) {
     }
     if (response.status === 401) throw new Error("GitHub rejected the token. Check that it is valid and has not expired.");
     if ([403, 404].includes(response.status)) {
-      throw new Error("Check the repository, main branch and token access. Contents needs Read and write permission.");
+      throw new Error("Check the repository, main branch, and token access. Contents need Read and Write permission.");
     }
     if ([409, 422].includes(response.status)) {
       throw new Error("GitHub declined the update. Check for newer changes or branch restrictions before retrying.");

@@ -354,11 +354,11 @@
   <dialog id="send" aria-labelledby="send-title">
     <h2 id="send-title">Publish Portfolio</h2>
     <p id="destination"></p>
-    <p id="visibility"></p>
+    <p id="publish-repository"><strong>Repository:</strong> <span id="repository-name"></span></p>
+    <p id="visibility"><strong>Note:</strong> All media, even those not visible on the site, will technically be public and in the codebase of the site.</p>
     <form id="publish-form" autocomplete="off">
       <label><span>Fine-Grained GitHub Token</span><input id="token" type="password" placeholder="Paste your GitHub token" autocomplete="off" spellcheck="false" required></label>
       <p>Sent only to GitHub for this publish. The editor never saves your token.</p>
-      <button type="button" class="link">How to Publish</button>
     </form>
     <p id="progress" role="status"></p>
     <footer><button class="outline" data-close>Cancel</button><button class="primary" form="publish-form">Publish Changes</button></footer>
