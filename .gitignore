@@ -5,3 +5,4 @@
 # Local browser tests and generated output
 /playwright/
 /output/
+*.[zZ][iI][pP]

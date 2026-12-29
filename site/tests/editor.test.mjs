@@ -47,6 +47,7 @@ test("publish dialog accepts sample emails and still requires changes", () => {
     const context = {
       $, repository: "student/art", validDetails: () => true, dirty: true,
       draft: {email, media: []}, publishForm: {}, confirmPublish: {}, progress: {},
+      closePublish: {}, publishResult: {},
       send: {showModal() { this.open = true; }},
     };
     runInNewContext(handler, context);
@@ -65,6 +66,43 @@ test("publish dialog accepts sample emails and still requires changes", () => {
     assert.equal($("#visibility").hidden, true);
     assert.equal($("#destination").textContent, "No unpublished changes.");
   }
+});
+
+test("publish shows failure, supports retry and resets the primary Done button on reopen", async () => {
+  const editor = read("editor/editor.js");
+  const handler = editor.slice(editor.indexOf('$("#publish").onclick'), editor.indexOf("for (const dialog", editor.indexOf("send.onclose")));
+  const elements = {};
+  const $ = selector => elements[selector] ??= {};
+  const context = {
+    $, repository: "student/art", validDetails: () => true, dirty: true,
+    send: {showModal() {}}, publishForm: {}, confirmPublish: {}, closePublish: {},
+    publishResult: {}, publishHelp: {}, publishing: false, token: {value: ""},
+    progress: {append(link) { this.link = link; }}, document: {createElement: () => ({})},
+    original, draft: {}, uploads: new Map(), structuredClone, changed() {},
+    publishPortfolio: async () => { throw new Error("Access denied"); },
+  };
+  runInNewContext(handler, context);
+  const {publishForm, publishResult, closePublish} = context;
+  $("#publish").onclick();
+  await publishForm.onsubmit({preventDefault() {}});
+  assert.equal(publishResult.textContent, "Failure!");
+  assert.equal(publishResult.className, "error");
+  assert.equal($("#destination").textContent, "Access denied");
+  assert.equal(publishForm.hidden, false);
+  context.publishPortfolio = async () => "abcdef123";
+  const retry = publishForm.onsubmit({preventDefault() {}});
+  assert.equal(publishResult.textContent, "");
+  await retry;
+  assert.equal(publishResult.textContent, "Success!");
+  assert.equal(publishResult.className, "success");
+  assert.match($("#destination").textContent, /^Changes committed\. GitHub Pages/);
+  assert.equal(closePublish.textContent, "Done");
+  assert.equal(closePublish.className, "primary");
+  assert.equal(closePublish.disabled, false);
+  $("#publish").onclick();
+  assert.equal(publishResult.textContent, "");
+  assert.equal(closePublish.textContent, "Cancel");
+  assert.equal(closePublish.className, "outline");
 });
 
 test("editor preserves reordered pages, custom navigation, categories and Unicode text", () => {

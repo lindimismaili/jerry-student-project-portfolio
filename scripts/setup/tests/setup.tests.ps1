@@ -100,14 +100,20 @@
             catch { if ($_.Exception.Message -notlike 'gh repo failed*') { throw } }
             Assert-Setup (!(git ls-files)) 'Failed creation staged files'
             $nameTaken = $false
-            foreach ($reply in @('','','My-Art','y','')) { $answers.Enqueue($reply) }
+            foreach ($reply in @('','','My-Art','y','','')) { $answers.Enqueue($reply) }
             Start-PortfolioSetup
             $lines = $events -join "`n"
             Assert-Setup ($lines.Contains("Current Author: Student Name`nAuthor Name (Press 'Enter' to skip)")) 'Missing two-line author prompt'
             Assert-Setup ($lines.Contains("Current Email: x.x.x@x.x.x`nAuthor Email (Press 'Enter' to skip)")) 'Missing two-line email prompt'
             Assert-Setup ($events -match '^auth login .*workflow') 'Missing workflow sign-in'
             Assert-Setup (@($events -match '^api repos/student/My-Art/pages ').Count -eq 1) 'Expected one Pages request'
-            Assert-Setup ($events -contains "Press 'Enter' to visit your GitHub Pages site, or submit 'n' to skip") 'Wrong Pages prompt'
+            $formUrl = 'https://github.com/settings/personal-access-tokens/new?name=portfolio-editor-token&target_name=student&expires_in=none&contents=write'
+            $tokenPrompt = $events.IndexOf("Press 'Enter' to generate the token link")
+            $pagesPrompt = $events.LastIndexOf("Press 'Enter' to visit your GitHub Pages site, or submit 'n' to skip")
+            Assert-Setup ($lines.Contains("'Only select repositories' and select only the newly created repository: My-Art.")) 'Missing repository selection instructions'
+            Assert-Setup ($tokenPrompt -ge 0 -and $events.IndexOf($formUrl) -gt $tokenPrompt -and
+                $events.IndexOf("open $formUrl") -gt $events.IndexOf($formUrl) -and
+                $pagesPrompt -gt $events.IndexOf("open $formUrl")) 'Expected the prefilled token form before the Pages prompt'
             Assert-Setup (@($events -eq 'check https://student.github.io/My-Art/').Count -eq 2) 'Expected retry during deployment'
             Assert-Setup ($events -contains 'open https://student.github.io/My-Art/') 'Wrong browser address'
             $history = @(git "--git-dir=$remote" log --reverse --format=%s)

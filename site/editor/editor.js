@@ -1162,6 +1162,8 @@ const token = $("#token");
 const progress = $("#progress");
 const publishForm = $("#publish-form");
 const confirmPublish = $("#send .primary");
+const closePublish = $("#send [data-close]");
+const publishResult = $("#publish-result");
 const repository = pagesRepository(location);
 let publishing = false;
 const help = $("#help");
@@ -1176,7 +1178,9 @@ $("#publish").onclick = () => {
   if (!repository) return $("#guide").showModal();
   if (!validDetails()) return;
   publishForm.hidden = confirmPublish.hidden = !dirty;
-  $("#send [data-close]").textContent = dirty ? "Cancel" : "Close";
+  closePublish.textContent = dirty ? "Cancel" : "Close";
+  closePublish.className = "outline";
+  publishResult.textContent = "";
   progress.textContent = "";
   $("#destination").textContent = !dirty ? "No unpublished changes." :
     "This will commit your catalog and new files, effectively updating your portfolio website.";
@@ -1192,8 +1196,9 @@ publishForm.onsubmit = async event => {
   const secret = token.value.trim();
   token.value = "";
   publishForm.hidden = confirmPublish.hidden = true;
-  publishHelp.disabled = $("#send [data-close]").disabled = true;
-  progress.className = "";
+  publishHelp.disabled = closePublish.disabled = true;
+  publishResult.textContent = "";
+  $("#destination").textContent = "";
   try {
     const sha = await publishPortfolio({
       token: secret, original, draft, uploads,
@@ -1204,6 +1209,8 @@ publishForm.onsubmit = async event => {
     uploads.clear();
     changed();
     progress.textContent = "";
+    publishResult.className = "success";
+    publishResult.textContent = "Success!";
     $("#destination").textContent = "Changes committed. GitHub Pages may take a few minutes to update.";
     const link = document.createElement("a");
     link.href = "https://github.com/" + repository + "/actions";
@@ -1211,14 +1218,17 @@ publishForm.onsubmit = async event => {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     progress.append(link);
-    $("#send [data-close]").textContent = "Done";
+    closePublish.textContent = "Done";
+    closePublish.className = "primary";
   } catch (error) {
-    progress.className = "error";
-    progress.textContent = error.message;
+    progress.textContent = "";
+    publishResult.className = "error";
+    publishResult.textContent = "Failure!";
+    $("#destination").textContent = error.message;
     publishForm.hidden = confirmPublish.hidden = false;
   } finally {
     publishing = false;
-    publishHelp.disabled = $("#send [data-close]").disabled = false;
+    publishHelp.disabled = closePublish.disabled = false;
   }
 };
 for (const dialog of document.querySelectorAll("dialog")) {

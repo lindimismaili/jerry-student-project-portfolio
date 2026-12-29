@@ -85,6 +85,29 @@ function Enable-PortfolioPages($Repo) {
     }
 }
 
+function Open-EditorTokenForm($Owner, $RepositoryName) {
+    Write-Host 'Generate the auth token.'
+    Write-Host 'Please follow these instructions EXACTLY.'
+    Write-Host 'A link will be provided. Navigate to the link.'
+    Write-Host "Change 'Repository access' to 'Only select repositories' and select only the newly created repository: $RepositoryName."
+    Write-Host "Scroll down and click 'Generate token'."
+    Write-Host "On the dialog window, select 'Generate token' again."
+    Write-Host 'Copy the long access token and SAVE it somewhere you will not lose it! You need this to make changes in the portfolio editor.'
+    Write-Host 'Every time you publish changes, it will ask for this token.'
+    Write-Host 'Save it in a password manager. Do not paste it into this terminal or save it in the project.'
+    do {
+        $choice = Read-Host "Press 'Enter' to generate the token link"
+    } until ($choice -eq '')
+
+    $formUrl = "https://github.com/settings/personal-access-tokens/new?name=portfolio-editor-token&target_name=$Owner&expires_in=none&contents=write"
+    Write-Host $formUrl
+    try {
+        Start-Process $formUrl
+    } catch {
+        Write-Warning 'Open the link above in your browser to generate the token.'
+    }
+}
+
 function Open-PortfolioPages($PagesUrl) {
     Write-Host $PagesUrl
     do {
@@ -178,10 +201,11 @@ function Start-PortfolioSetup {
     }
     if ($pagesUrl) {
         Write-Host "Uploaded both commits. Check the deployment at $url/actions"
-        Open-PortfolioPages $pagesUrl
     } else {
         Write-Warning "Both commits uploaded. Check $url/settings/pages and follow step 4 in docs/SETUP.md to enable Pages and run the workflow."
     }
+    Open-EditorTokenForm $login $name
+    if ($pagesUrl) { Open-PortfolioPages $pagesUrl }
 }
 
 if ($MyInvocation.InvocationName -ne '.') {

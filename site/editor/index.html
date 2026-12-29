@@ -288,7 +288,8 @@
           <option value="audio">Audio</option>
           <option value="other">File or Link</option>
         </select></label>
-        <p>Use a direct media URL or Google Drive share link. For Drive, set access to Anyone with the link (Viewer).</p>
+        <p>Use a direct media URL or Google Drive share link.</p>
+        <p><strong>Google Drive:</strong> Set access to 'Anyone with the link (Viewer)'.</p>
         <p>Published links are public. Avoid private or expiring URLs.</p>
       </div>
     </div>
@@ -353,7 +354,10 @@
   </dialog>
   <dialog id="send" aria-labelledby="send-title">
     <h2 id="send-title">Publish Portfolio</h2>
-    <p id="destination"></p>
+    <div role="status">
+      <p id="publish-result"></p>
+      <p id="destination"></p>
+    </div>
     <p id="publish-repository"><strong>Repository:</strong> <span id="repository-name"></span></p>
     <p id="visibility"><strong>Note:</strong> All media, even those not visible on the site, will technically be public and in the codebase of the site.</p>
     <form id="publish-form" autocomplete="off">

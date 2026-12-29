@@ -18,7 +18,15 @@ Save the file and refresh the local preview. Check that the profile, artwork, an
 
 [Sign up for GitHub](https://github.com/signup), choose a username suitable for your public site address, and verify your email. Keep your recovery codes private. Skip signup if you already have an account.
 
-**Windows shortcut** — After reviewing the files in step 1, double-click [start-setup.cmd](../scripts/setup/start-setup.cmd) in `scripts\setup`. It runs [setup.ps1](../scripts/setup/setup.ps1), offers to install missing tools through WinGet, asks for a public commit name and email for this project, and checks your GitHub sign-in. Check the account, repository name, and file list before confirming. The script creates a **public** repository, updates the README links, requests GitHub Pages publishing through GitHub Actions, and uploads both commits. Press Enter to wait up to two minutes for the portfolio to go live and open it in your browser, or type `n` and press Enter to skip. Press any key to close the setup window. Continue at [step 4](#4-turn-on-github-pages).
+**Windows shortcut** — After reviewing the files in step 1, double-click [start-setup.cmd](../scripts/setup/start-setup.cmd) in `scripts\setup`. It runs [setup.ps1](../scripts/setup/setup.ps1), offers to install missing tools through WinGet, asks for a public commit name and email for this project, and checks your GitHub sign-in. Check the account, repository name, and file list before confirming. The script creates a **public** repository, updates the README links, requests GitHub Pages publishing through GitHub Actions, and uploads both commits. At the token prompt, press Enter to open the prefilled GitHub form. Follow the instructions in the terminal and save your token in a password manager. At the website prompt, press Enter to wait up to two minutes for the portfolio to go live and open it in your browser, or type `n` and press Enter to skip. Press any key to close the setup window. Continue at [step 4](#4-turn-on-github-pages).
+
+**macOS shortcut** — After reviewing the files in step 1, open Terminal in the extracted folder containing `README.md` and run [the setup script](../scripts/setup/setup.sh).
+
+```sh
+bash scripts/setup/setup.sh
+```
+
+If a tool is missing, follow the [macOS installation steps](#macos-terminal) and rerun the script. If Homebrew is available, the script can install GitHub CLI with your permission. Review the account, public author details, and files before confirming the upload. Follow the token and website prompts, then continue at [step 4](#4-turn-on-github-pages).
 
 For manual setup on Windows or macOS, follow the instructions below.
 
@@ -137,10 +145,10 @@ The included [Publish portfolio workflow](../.github/workflows/pages.yml) checks
 
 ## 5. Give the Editor Access
 
-The editor uses a fine-grained personal access token to save changes to your repository. Only the person publishing needs one. GitHub CLI uses the browser sign-in from step 2 for the initial upload.
+If you already saved a token during Windows or macOS setup, continue to [step 6](#6-publish-your-first-edit). Otherwise, follow these steps to create one manually. The editor uses a fine-grained personal access token to save changes to your repository. Only the person publishing needs one. GitHub CLI uses the browser sign-in from step 2 for the initial upload.
 
 1. In GitHub, click your profile picture → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. You can also open [the token form](https://github.com/settings/personal-access-tokens/new).
-2. Name it `Portfolio editor`, choose a short expiration period, and set **Resource owner** to your account.
+2. Name it `portfolio-editor-token`, choose an expiration (both setup scripts prefill **No expiration**), and set **Resource owner** to your account.
 3. Under **Repository access**, choose **Only select repositories** and select just your portfolio.
 4. Under **Permissions**, add the repository permission **Contents** and set it to **Read and write**. Leave the automatic metadata permission and all other defaults alone.
 5. Click **Generate token**. Copy it immediately into a password manager. Keep it out of project files, GitHub settings for Pages, screenshots, messages, and URLs. See [GitHub's token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
