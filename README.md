@@ -8,10 +8,8 @@ These example links show the address of each page after deployment.
 
 | Destination | GitHub Pages URL |
 | --- | --- |
-| **Main Portfolio** — Share this with visitors | [yourgithubusername.github.io/your-github-repo/](https://yourgithubusername.github.io/your-github-repo/) |
-| **Portfolio Editor** — Update and publish your work | [yourgithubusername.github.io/your-github-repo/editor/](https://yourgithubusername.github.io/your-github-repo/editor/) |
-
-Hosting your own copy? Replace `yourgithubusername` with your GitHub username and `your-github-repo` with your repository name in both links.
+| **Main Portfolio** — Share this with visitors | [lindimismaili.github.io/jerry-student-project-portfolio/](https://lindimismaili.github.io/jerry-student-project-portfolio/) |
+| **Portfolio Editor** — Update and publish your work | [lindimismaili.github.io/jerry-student-project-portfolio/editor/](https://lindimismaili.github.io/jerry-student-project-portfolio/editor/) |
 
 [![Portfolio homepage with a profile and music player on the left and illustrated Artwork and Music cards on the right](docs/home-1920x1080.png)](docs/home-1920x1080.png)
 
