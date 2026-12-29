@@ -1,14 +1,14 @@
 // Open index.html to preview, or editor/index.html to edit.
 // Keep the catalog as one JSON object so the editor can check for concurrent changes.
 const portfolio = {
-  "name": "Alice Smith",
+  "name": "Alice Smithhhhh",
   "photo": "profile-photo",
   "logo": "site-logo",
   "role": "Art and Music",
   "location": "New York, United States",
   "about": "I draw characters, fill sketchbooks, and make music in between.",
   "resume": "test-resume",
-  "email": "alice.smith@gmail.com",
+  "email": "alice.tsmith@gmail.com",
   "phone": "",
   "linkedin": "",
   "github": "",
