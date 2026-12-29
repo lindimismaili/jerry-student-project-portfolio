@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' blob: https:; media-src 'self' blob: https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Portfolio — Editor</title>
+  <link rel="icon" type="image/svg+xml">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="../catalog.js"></script>
+  <script defer src="../contacts.js"></script>
+  <script defer src="../media.js"></script>
+  <script defer src="../page-icons.js"></script>
+  <script defer src="../pages.js"></script>
+  <script defer src="github.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M3 14v6h18v-6"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="6" r="4"/><path d="M3 21v-2q0-6 9-6t9 6v2Z"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24">
+      <path d="M10 2h4l.6 2.6 2 .9 2.3-1.4 2.9 2.9-1.4 2.3.9 2 2.2.5v3.8l-2.4.6-.8 2 1.2 2.1-2.8 2.8-2.1-1.2-2 .8-.6 2.3h-4l-.6-2.3-2-.8-2.1 1.2-2.8-2.8 1.2-2.1-.8-2-2.4-.6v-3.8l2.2-.5.9-2L2.2 7l2.9-2.9 2.3 1.4 2-.9Z" transform="translate(1.8 .525) scale(.85)"/>
+      <circle cx="12" cy="12" r="3.5"/>
+    </symbol>
+    <symbol id="page-stack" viewBox="0 0 24 24"><rect x="7" y="2" width="14" height="16" rx="2"/><path d="M3 6v14a2 2 0 0 0 2 2h12M11 7h6m-6 4h6"/></symbol>
+    <symbol id="library" viewBox="0 0 24 24"><rect x="5" y="2" width="17" height="16" rx="2"/><circle cx="10" cy="7" r="1.5"/><path d="M2 6v13q0 3 3 3h13M5 15l5-4 3 3 5-5 4 4"/></symbol>
+    <symbol id="video" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m3 16 14-14q1-1 2 0l3 3q1 1 0 2L8 21l-6 1ZM14 5l5 5"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 5h18M9 5V2h6v3M5 5l1 17h12l1-17m-9 5v7m4-7v7"/></symbol>
+  </svg>
+  <header>
+    <strong class="brand"><img alt=""><span>Portfolio Editor</span></strong>
+    <button id="help" class="outline" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true"><use href="#question"/></svg>Help</button>
+    <button id="preview" class="outline"><svg aria-hidden="true"><use href="#eye"/></svg>Preview</button>
+    <button id="publish" class="primary"><svg aria-hidden="true"><use href="#upload"/></svg>Publish</button>
+  </header>
+  <aside>
+    <nav aria-label="Edit portfolio">
+      <div role="group" aria-labelledby="settings-heading">
+        <h2 id="settings-heading"><span><svg aria-hidden="true"><use href="#settings"/></svg>Settings</span></h2>
+        <button value="profile"><svg aria-hidden="true"><use href="#user"/></svg>Profile</button>
+        <button value="pages">Pages</button>
+        <button value="media"><svg aria-hidden="true"><use href="#library"/></svg>Media</button>
+      </div>
+      <div id="page-nav" role="group" aria-labelledby="pages-heading">
+        <h2 id="pages-heading"><span><svg aria-hidden="true"><use href="#page-stack"/></svg>Pages</span></h2>
+      </div>
+    </nav>
+  </aside>
+  <template id="nav-trigger">
+    <button class="nav-trigger" aria-haspopup="dialog" aria-controls="nav-dialog">
+      <small></small>
+      <svg class="down" aria-hidden="true"><use href="#chevron"/></svg>
+    </button>
+  </template>
+  <dialog id="nav-dialog" aria-labelledby="nav-title">
+    <div class="nav-heading">
+      <h2 id="nav-title"></h2>
+      <button data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="nav-options"></div>
+  </dialog>
+  <main>
+    <div class="heading">
+      <h1><span id="section"></span> <small id="count"></small></h1>
+      <button id="add" class="primary"><svg aria-hidden="true"><use href="#plus"/></svg><span>Add Media</span></button>
+      <button id="add-page" class="primary" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#plus"/></svg>Add Page</button>
+    </div>
+    <p id="changes" role="status"></p>
+    <form id="details" autocomplete="off">
+      <section id="profile" hidden>
+        <div class="profile-media">
+          <div class="choice" id="profile-photo">Profile Photo
+            <div><img alt="Profile photo"><button type="button" class="outline">Change Photo</button></div>
+          </div>
+          <div class="choice" id="profile-logo">Site Logo
+            <div><img alt="Site logo"><button type="button" class="outline" aria-haspopup="dialog" aria-controls="media-selector">Change Media</button></div>
+          </div>
+        </div>
+        <label><span>Full Name</span><input name="name" placeholder="e.g. Alex Rivera" required></label>
+        <label><span>Tagline</span><input name="role" placeholder="e.g. Illustrator and musician"></label>
+        <label><span>Location</span><input name="location" placeholder="e.g. Brooklyn, NY"></label>
+        <label><span>About Me</span><textarea name="about" placeholder="e.g. I draw portraits on the subway and write songs about my neighborhood." required></textarea></label>
+        <h2 class="contact-heading">Contact</h2>
+        <p>These details appear on your public profile.</p>
+        <div class="contact-fields">
+          <label><span>Email</span><input name="email" type="email" placeholder="e.g. alex@example.com" required></label>
+          <label><span>Phone</span><input name="phone" type="tel" placeholder="e.g. +1 (212) 555-0142"></label>
+        </div>
+        <h2 class="contact-heading" id="resume-heading">Resume</h2>
+        <p id="resume-hint">Download Resume button appears if you select a resume.</p>
+        <div class="choice" id="profile-resume" role="group" aria-labelledby="resume-heading" aria-describedby="resume-hint">
+          <div>
+            <button type="button" class="outline" aria-haspopup="dialog" aria-controls="media-selector">Select File</button>
+            <span role="status">None</span>
+            <button type="button" class="remove" aria-label="Clear resume" title="Clear resume" hidden><svg aria-hidden="true"><use href="#trash"/></svg></button>
+          </div>
+        </div>
+        <h2 class="contact-heading">Social Profiles</h2>
+        <p id="social-hint">Enter a username or profile URL. Leave unused profiles blank.</p>
+        <div id="social-fields" class="contact-fields"></div>
+        <template id="social-field">
+          <label><span></span><input type="text" placeholder="e.g. alexsmith" autocapitalize="none" spellcheck="false" aria-describedby="social-hint"></label>
+        </template>
+      </section>
+      <section id="pages" hidden></section>
+    </form>
+    <div id="category-section" hidden>
+      <details id="categories">
+        <summary>Categories <span></span></summary>
+        <div id="category-list"></div>
+      </details>
+      <button type="button" class="primary" id="add-category"><svg aria-hidden="true"><use href="#plus"/></svg>Add Category</button>
+    </div>
+    <div id="page-media-tools" class="library-tools" hidden>
+      <div class="media-sort">
+        <label><span><strong>Filter:</strong> Media Type</span>
+          <select id="page-media-type"></select>
+        </label>
+        <label><span><strong>Filter:</strong> Category</span>
+          <select id="page-media-category"></select>
+        </label>
+      </div>
+      <p hidden>Set both sorts to None to reorder media.</p>
+    </div>
+    <div id="library-tools" class="library-tools" hidden>
+      <div role="group" aria-label="Filter media">
+        <button value="">All</button>
+        <button value="image">Images</button>
+        <button value="audio">Audio</button>
+        <button value="video">Videos</button>
+        <button value="animated">Animations</button>
+        <button value="icon">Icons</button>
+        <button value="other">Other</button>
+      </div>
+      <div class="media-sort">
+        <label><span><strong>Sort:</strong> Time</span>
+          <select id="sort-time" class="sort-time">
+            <option value="none">None</option>
+            <option value="newest" selected>Newest (Upload Date)</option>
+            <option value="oldest">Oldest (Upload Date)</option>
+            <option value="file-newest">Newest (File Date)</option>
+            <option value="file-oldest">Oldest (File Date)</option>
+          </select>
+        </label>
+        <label><span><strong>Sort:</strong> Name</span>
+          <select id="sort-name" class="sort-name">
+            <option value="none" selected>None</option>
+            <option value="az">A - Z (Title)</option>
+            <option value="za">Z - A (Title)</option>
+            <option value="file-az">A - Z (File Name)</option>
+            <option value="file-za">Z - A (File Name)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="list"></div>
+    <p id="empty" hidden>No content to show.</p>
+  </main>
+  <template id="page-settings">
+    <div class="page-settings">
+      <div class="order">
+        <button type="button" class="up"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <button type="button" class="down"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      </div>
+      <label><span>Page Title</span><input placeholder="e.g. Sketchbook" required></label>
+      <div class="choice">Page Icon
+        <div class="icon-choice">
+          <div class="icon-preview"></div>
+          <button type="button" class="outline" aria-haspopup="dialog">Change Icon</button>
+        </div>
+      </div>
+      <div class="page-actions">
+        <label class="choice">Menu Bar<input type="checkbox" role="switch" name="inHeader"></label>
+        <label class="choice">Home Page<input type="checkbox" role="switch" name="homePage"></label>
+        <button type="button" class="remove" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+      </div>
+    </div>
+  </template>
+  <template id="page-fields">
+    <section class="page-content" hidden>
+      <div class="section-title-fields">
+        <label><span>Section Title</span><input type="text" placeholder="e.g. My Sketchbook" required></label>
+        <label class="icon-toggle"><span>Show Icon</span><input type="checkbox" role="switch" checked></label>
+      </div>
+      <label><span>Section Description</span><textarea placeholder="e.g. Pencil sketches from my daily commute." required></textarea></label>
+    </section>
+  </template>
+  <template id="display-pages">
+    <div class="display-pages">
+      <div class="display-heading">
+        <h2>Display Pages</h2>
+        <button type="button" class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>Link Page</button>
+      </div>
+      <p>No pages linked yet.</p>
+    </div>
+  </template>
+  <template id="display-page">
+    <fieldset class="display-page">
+      <legend></legend>
+      <div class="page-actions">
+        <label class="choice">Show on Home Page<input type="checkbox" role="switch" name="showOnHome"></label>
+      </div>
+      <label>Title<input type="text" name="homeTitle"></label>
+      <div class="choice">Cover Image
+        <div>
+          <span class="thumb"></span>
+          <button type="button" class="outline" aria-haspopup="dialog">Change Media</button>
+        </div>
+      </div>
+      <button type="button" class="remove" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+    </fieldset>
+  </template>
+  <dialog id="link-pages" aria-labelledby="link-pages-title">
+    <form>
+      <h2 id="link-pages-title">Link Pages</h2>
+      <div id="link-options"></div>
+      <p hidden>No other pages are available to link.</p>
+      <footer><button type="button" class="outline" data-close>Cancel</button><button class="primary" disabled>Link Pages</button></footer>
+    </form>
+  </dialog>
+  <template id="link-option">
+    <label><input type="checkbox" name="page"></label>
+  </template>
+  <dialog id="new-page" aria-labelledby="new-page-title">
+    <form autocomplete="off">
+      <h2 id="new-page-title">Add Page</h2>
+      <label><span>Page Title</span><input name="title" placeholder="e.g. Sketchbook" required autofocus></label>
+      <label><span>Section Description</span><textarea name="description" placeholder="e.g. Pencil sketches from my daily commute." required></textarea></label>
+      <footer><button type="button" class="outline" data-close>Cancel</button><button class="primary">Add Page</button></footer>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <h2 id="delete-title"></h2>
+    <p id="delete-message"></p>
+    <footer><button class="outline" data-close autofocus>Cancel</button><button class="primary"></button></footer>
+  </dialog>
+  <template id="row">
+    <div class="row">
+      <div class="order">
+        <button class="up"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <button class="down"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      </div>
+      <div class="thumb"></div>
+      <div class="caption"><strong></strong><span></span><span class="filename"></span></div>
+      <a class="download" target="_blank" rel="noopener" hidden><img src="../assets/core/icons/interact/download.svg" alt=""><span>Download</span></a>
+      <button class="edit"><svg aria-hidden="true"><use href="#pencil"/></svg><span>Edit</span></button>
+      <button class="remove" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+    </div>
+  </template>
+  <dialog id="media-selector" aria-labelledby="selector-title">
+    <div class="selector-heading">
+      <h2 id="selector-title">Media Selector <small id="selector-count"></small></h2>
+      <button id="selector-add" class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>Add Media</button>
+      <button data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="selector-results"></div>
+    <p id="selector-empty" hidden>No matching media. Use Add Media to add an item.</p>
+  </dialog>
+  <template id="media-option">
+    <button class="media-option">
+      <span class="thumb" aria-hidden="true"></span>
+      <strong></strong>
+      <small></small>
+    </button>
+  </template>
+  <template id="media-source">
+    <div class="media-source">
+      <label>Source<select name="source">
+        <option value="upload">Upload File</option>
+        <option value="link">Use Link</option>
+      </select></label>
+      <div class="link-fields" hidden>
+        <label><span>Media URL</span><input type="url" name="link" placeholder="e.g. https://example.com/art.jpg" required></label>
+        <label>Media Type<select name="linkType">
+          <option value="">Auto-detect</option>
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+          <option value="audio">Audio</option>
+          <option value="other">File or Link</option>
+        </select></label>
+        <p>Use a direct media URL or Google Drive share link. For Drive, set access to Anyone with the link (Viewer).</p>
+        <p>Published links are public. Avoid private or expiring URLs.</p>
+      </div>
+    </div>
+  </template>
+  <template id="media-preview">
+    <div class="media-preview" hidden>
+      <span class="choice">Preview Media</span>
+      <div class="sample" role="status"></div>
+    </div>
+  </template>
+  <template id="upload-hint">
+    <p class="formats">
+      <span class="webp-note"><strong>Note:</strong> Uploaded images are converted to .webp, a lower quality format.<br></span>
+      <strong>Supported:</strong> <span class="extensions"></span><br>
+      <strong>Limit:</strong> Up to <span class="upload-limit"></span> MB
+    </p>
+  </template>
+  <dialog id="selector-upload" aria-labelledby="upload-title">
+    <form autocomplete="off">
+      <h2 id="upload-title">Add Media</h2>
+      <label>File<input name="file" type="file" required></label>
+      <label><span>Title</span><input name="title" placeholder="e.g. Last Train Home" required></label>
+      <label><span>Date</span><input type="text" name="date" placeholder="e.g. Spring 2025"></label>
+      <label><span>Description</span><textarea name="description" placeholder="e.g. I made this piece after a late train ride through the city."></textarea></label>
+      <label><span>Alt Text</span><textarea name="alt" placeholder="e.g. A passenger watches city lights through a train window." required></textarea></label>
+      <p class="error" role="alert"></p>
+      <footer><button type="button" class="outline" data-close>Cancel</button><button class="primary">Add Media</button></footer>
+    </form>
+  </dialog>
+  <dialog id="item" aria-labelledby="item-title">
+    <form id="entry" autocomplete="off">
+      <h2 id="item-title"></h2>
+      <label id="file-label"><span>File</span><input name="file" type="file"></label>
+      <label><span>Title</span><input name="title" placeholder="e.g. Last Train Home" required></label>
+      <label><span>Date</span><input type="text" name="date" placeholder="e.g. Spring 2025"></label>
+      <label><span>Description</span><textarea name="description" placeholder="e.g. I made this piece after a late train ride through the city."></textarea></label>
+      <label><span>Category</span><select name="category"></select></label>
+      <label><span>Alt Text</span><textarea name="alt" placeholder="e.g. A passenger watches city lights through a train window." required></textarea></label>
+      <label><span>Medium</span><input name="medium" placeholder="e.g. Graphite on paper"></label>
+      <div class="choice" id="cover-choice" role="group" aria-labelledby="cover-label"><span id="cover-label">Cover Artwork</span>
+        <span id="audio-cover" class="thumb" hidden></span>
+        <div>
+          <button type="button" class="outline" aria-haspopup="dialog"></button>
+          <span></span>
+          <button type="button" class="link">Reset</button>
+        </div>
+      </div>
+      <p class="error" role="alert"></p>
+      <footer><button type="button" class="outline" data-close>Cancel</button><button class="primary"></button></footer>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="help-title">
+    <h2 id="help-title">How to Publish</h2>
+    <p>Changes stay in this tab until you publish. Closing or reloading discards your draft.</p>
+    <ol>
+      <li>Edit your portfolio and preview it. Check your public email in Profile.</li>
+      <li>Open the editor at your GitHub Pages address. <a href="https://github.com/settings/personal-access-tokens/new?name=Portfolio+editor&amp;contents=write&amp;expires_in=30" target="_blank" rel="noopener noreferrer">Create a fine-grained GitHub token</a> with an expiration date.</li>
+      <li>Choose your account, then <b>Only select repositories</b>. Select just your portfolio and give <b>Contents</b> read and write access.</li>
+      <li>Generate the token, copy it and paste it into Publish. Keep it private. The editor forgets it after each attempt.</li>
+    </ol>
+    <footer><button class="primary" data-close>Done</button></footer>
+  </dialog>
+  <dialog id="send" aria-labelledby="send-title">
+    <h2 id="send-title">Publish Portfolio</h2>
+    <p id="destination"></p>
+    <p id="visibility"></p>
+    <form id="publish-form" autocomplete="off">
+      <label><span>Fine-Grained GitHub Token</span><input id="token" type="password" placeholder="Paste your GitHub token" autocomplete="off" spellcheck="false" required></label>
+      <p>Sent only to GitHub for this publish. The editor never saves your token.</p>
+      <button type="button" class="link">How to Publish</button>
+    </form>
+    <p id="progress" role="status"></p>
+    <footer><button class="outline" data-close>Cancel</button><button class="primary" form="publish-form">Publish Changes</button></footer>
+  </dialog>
+  <dialog id="preview-dialog" aria-label="Portfolio preview">
+    <div><strong>Preview</strong><button data-close class="outline">Close Preview</button></div>
+    <iframe title="Portfolio draft"></iframe>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="round">
+  <path d="M35 323 Q29 276 29 237 A227 222 0 0 1 483 237 Q483 276 477 323
+           M96 290 Q92 259 92 237 A164 159 0 0 1 420 237 Q420 259 416 290"/>
+  <g id="earcup" transform="translate(57 302) rotate(-12.6)">
+    <rect width="62" height="195" rx="18"/>
+    <path d="M0 24 H-26 Q-46 24 -46 44 V151 Q-46 171 -26 171 H0"/>
+  </g>
+  <use href="#earcup" transform="translate(512 0) scale(-1 1)"/>
+</svg>

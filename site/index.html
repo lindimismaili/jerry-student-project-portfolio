@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A student portfolio of digital illustrations, sketches and music.">
+  <title>Artwork &amp; Music</title>
+  <link rel="icon" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="contacts.js"></script>
+  <script defer src="media.js"></script>
+  <script defer src="page-icons.js"></script>
+  <script defer src="pages.js"></script>
+  <script defer src="portfolio.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3.6Q5 1.5 7 2.6l14.5 8.3q1.8 1.1 0 2.2L7 21.4q-2 1.1-2-1z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7 5v14M17 5v14"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path fill="currentColor" d="m4 5 11 7L4 19Z"/><path stroke-width="3" d="M19 5v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-9-9 9 9-9 9"/></symbol>
+    <symbol id="dismiss" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><path stroke-width="2.5" d="M12 6h0M10.5 11H12v7m-2 0h4"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="#home"><img alt=""><span data-name></span></a>
+    <nav aria-label="Portfolio"></nav>
+    <button id="menu-button" aria-label="Open page menu" aria-haspopup="dialog" aria-controls="page-menu" aria-expanded="false" hidden>
+      <img src="assets/core/icons/interact/hamburger-menu.svg" alt="">
+    </button>
+  </header>
+  <dialog id="page-menu" aria-labelledby="menu-title">
+    <div class="menu-panel">
+      <h2 id="menu-title">Menu</h2>
+      <button class="close" aria-label="Close page menu"><svg aria-hidden="true"><use href="#dismiss"/></svg></button>
+    </div>
+  </dialog>
+
+  <div class="layout">
+    <aside aria-label="Artist profile">
+      <div class="profile">
+        <img id="photo" alt="">
+        <div class="details">
+          <h2 data-name></h2>
+          <p id="role"></p>
+          <p class="location">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+            <span id="location"></span>
+          </p>
+          <p id="about"></p>
+          <div class="contacts">
+            <a id="email"><img src="assets/core/icons/contact/email.svg" alt=""><span></span></a>
+            <a id="phone" hidden><img src="assets/core/icons/contact/phone.svg" alt=""><span></span></a>
+            <div id="socials" role="group" aria-label="Social profiles" hidden></div>
+          </div>
+        </div>
+        <template id="social-link">
+          <a target="_blank" rel="noopener noreferrer"><img alt=""></a>
+        </template>
+      </div>
+      <div class="player-area">
+        <section class="player" aria-label="Music player">
+          <h2>
+            <span class="waveform" aria-hidden="true">
+              <img src="assets/core/animations/music-playing-frames.png" alt="">
+            </span>
+            Now Playing
+          </h2>
+          <div class="now">
+            <button class="info" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg></button>
+            <span class="cover" aria-hidden="true"></span>
+            <div><strong id="track-title" aria-live="polite"></strong><span data-name></span></div>
+          </div>
+          <div class="scrubber">
+            <input id="seek" type="range" min="0" step="0.1" value="0" aria-label="Seek" disabled>
+            <div><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
+          </div>
+          <div class="transport">
+            <button id="back" aria-label="Previous track"><svg aria-hidden="true" class="reverse"><use href="#skip"/></svg></button>
+            <button id="toggle" aria-label="Play"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <button id="forward" aria-label="Next track"><svg aria-hidden="true"><use href="#skip"/></svg></button>
+          </div>
+          <p id="error" role="alert" hidden></p>
+        </section>
+        <a id="resume-download" aria-label="Download Resume" target="_blank" rel="noopener" hidden>
+          <img src="assets/core/icons/interact/download.svg" alt=""><span><span class="download-label">Download </span>Resume</span>
+        </a>
+      </div>
+    </aside>
+    <main tabindex="-1">
+      <noscript>Enable JavaScript to browse the gallery and play music.</noscript>
+      <template id="section">
+        <section hidden>
+          <div class="toolbar">
+            <h1><span></span></h1>
+            <div class="filters" role="group"></div>
+          </div>
+          <div class="section-intro">
+            <h2>About</h2>
+            <p></p>
+          </div>
+          <p class="category-description" hidden></p>
+          <div class="media-list"></div>
+        </section>
+      </template>
+      <template id="home-navigation">
+        <div class="home-links"></div>
+      </template>
+      <template id="home-card">
+        <a>
+          <strong></strong>
+          <span class="card-cover" aria-hidden="true"></span>
+        </a>
+      </template>
+    </main>
+  </div>
+  <dialog id="viewer" aria-labelledby="work-title">
+    <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#dismiss"/></svg></button>
+    <div class="art-layout">
+      <img alt="">
+      <video controls playsinline hidden></video>
+      <iframe id="drive-preview" title="Google Drive preview" allowfullscreen hidden></iframe>
+      <a id="video-file" hidden>Open video file</a>
+      <div class="info-card">
+        <div aria-live="polite">
+          <h2 id="work-title"></h2>
+          <p id="medium"></p>
+          <p class="media-date" hidden></p>
+          <h3>About</h3>
+          <p id="work-description"></p>
+          <a id="original-link" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
+        <div class="navigation">
+          <button id="previous" aria-label="Previous media"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span id="work-position"></span>
+          <button id="next" aria-label="Next media"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="track-info" aria-labelledby="info-title">
+    <div class="info-card">
+      <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#dismiss"/></svg></button>
+      <div class="recording">
+        <span class="cover" aria-hidden="true"></span>
+        <div>
+          <h2 id="info-title"></h2>
+          <p data-name></p>
+          <p class="media-date" hidden></p>
+          <p>Length <span id="info-duration"></span></p>
+        </div>
+      </div>
+      <h3>About</h3>
+      <p id="track-description"></p>
+    </div>
+  </dialog>
+  <template id="work">
+    <button class="work" aria-haspopup="dialog">
+      <span class="frame">
+        <img alt="">
+        <svg class="play-mark" hidden aria-hidden="true"><use href="#play"/></svg>
+      </span>
+      <strong></strong><span class="medium"></span>
+    </button>
+  </template>
+  <template id="document-link">
+    <a class="work document-link" target="_blank" rel="noopener">
+      <span class="frame"><img src="assets/core/icons/file-types/other-file.svg" alt=""></span>
+      <strong></strong><span class="medium media-date" hidden></span><span class="medium file-action"></span>
+    </a>
+  </template>
+  <template id="track">
+    <div class="track">
+      <button class="info" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg></button>
+      <span class="cover" aria-hidden="true"></span>
+      <div>
+        <strong></strong>
+        <span data-name></span>
+      </div>
+      <span class="duration">–:––</span>
+      <button class="track-icon"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    </div>
+  </template>
+</body>
+</html>

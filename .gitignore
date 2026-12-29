@@ -1,0 +1,7 @@
+# Full-resolution sources are kept locally, outside the Pages deployment.
+/originals/
+/.temp/
+
+# Local browser tests and generated output
+/playwright/
+/output/
